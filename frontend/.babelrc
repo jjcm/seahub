@@ -1,4 +1,8 @@
 {
   "presets": ["react-app"],
-  "plugins": ["dynamic-import-node"]
+  "env": {
+    "test": {
+      "plugins": ["dynamic-import-node"]
+    }
+  }
 }

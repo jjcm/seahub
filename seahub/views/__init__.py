@@ -1182,7 +1182,12 @@ def react_fake_view(request, **kwargs):
         'llm_models': json.dumps(LLM_MODELS)
     }
 
-    return render(request, "react_app.html", return_dict)
+    response = render(request, "react_app.html", return_dict)
+    # A short private freshness window lets repeat visits within the window
+    # reuse the cached document instead of refetching it, while still picking
+    # up server-side changes quickly.
+    response.headers['Cache-Control'] = 'private, max-age=60'
+    return response
 
 
 def check_metric_auth(auth_header):

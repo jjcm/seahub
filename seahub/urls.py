@@ -1018,7 +1018,7 @@ if EVENTS_ENABLED:
     ]
 
 if settings.SERVE_STATIC:
-    from django.views.static import serve as static_view
+    from seahub.base.static_serve import serve as static_view
     media_url = settings.MEDIA_URL.strip('/')
     urlpatterns += [
         re_path(r'^%s/(?P<path>.*)$' % (media_url), static_view,

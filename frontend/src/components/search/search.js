@@ -16,11 +16,17 @@ import { SEARCH_MASK, SEARCH_CONTAINER } from '../../constants/zIndexes';
 import { PRIVATE_FILE_TYPE, SEARCH_FILTER_BY_DATE_OPTION_KEY, SEARCH_FILTER_BY_DATE_TYPE_KEY, SEARCH_FILTERS_KEY, SEARCH_FILTERS_SHOW_KEY } from '../../constants';
 import SearchFilters from './search-filters';
 import SearchTags from './search-tags';
-import SearchedItemDetails from './details';
-import { CollaboratorsProvider } from '../../metadata';
+// Import from the concrete module rather than the metadata barrel index,
+// which statically re-exports the whole metadata subsystem (views, dialogs,
+// editors) and would drag it onto every page that renders the toolbar.
+import { default as CollaboratorsProvider } from '../../metadata/hooks/collaborators';
 import Icon from '../icon';
 import OpIcon from '../op-icon';
 import Tooltip from '../tooltip';
+
+// Loaded on demand: the details pane pulls in the metadata cell formatters
+// (and through them the editor libraries), which are too heavy for boot.
+const SearchedItemDetails = React.lazy(() => import('./details'));
 
 const propTypes = {
   repoID: PropTypes.string,
@@ -978,7 +984,9 @@ class Search extends Component {
     };
     return (
       <CollaboratorsProvider repoID={repoID}>
-        <SearchedItemDetails repoID={repoID} path={item.path} dirent={dirent} />
+        <React.Suspense fallback={<Loading />}>
+          <SearchedItemDetails repoID={repoID} path={item.path} dirent={dirent} />
+        </React.Suspense>
       </CollaboratorsProvider>
     );
   };
