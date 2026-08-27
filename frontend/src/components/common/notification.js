@@ -2,12 +2,15 @@ import React from 'react';
 import NotificationPopover from './notification-popover';
 import { seafileAPI } from '../../utils/seafile-api';
 import { gettext } from '../../utils/constants';
-import NoticeItem from './notice-item';
-import UserNotificationsDialog from '../../user-notifications';
 import { Utils } from '../../utils/utils';
 import OpIcon from '../op-icon';
 
 import '../../css/notification.css';
+
+// Loaded on demand: notification items render markdown through the editor
+// processor, which is too heavy for the boot path of every page.
+const NoticeItem = React.lazy(() => import('./notice-item'));
+const UserNotificationsDialog = React.lazy(() => import('../../user-notifications'));
 
 class Notification extends React.Component {
   constructor(props) {
@@ -194,31 +197,37 @@ class Notification extends React.Component {
           >
             {currentTab === 'general' &&
               <ul className="notice-list list-unstyled" id="notice-popover">
-                {generalNoticeList.map(item => {
-                  return (
-                    <NoticeItem key={item.id} noticeItem={item} onNoticeItemClick={this.onNoticeItemClick} />
-                  );
-                })}
+                <React.Suspense fallback={null}>
+                  {generalNoticeList.map(item => {
+                    return (
+                      <NoticeItem key={item.id} noticeItem={item} onNoticeItemClick={this.onNoticeItemClick} />
+                    );
+                  })}
+                </React.Suspense>
               </ul>
             }
             {currentTab === 'discussion' &&
               <ul className="notice-list list-unstyled" id="notice-popover">
-                {discussionNoticeList.map(item => {
-                  return (
-                    <NoticeItem key={item.id} noticeItem={item} onNoticeItemClick={this.onNoticeItemClick} />
-                  );
-                })}
+                <React.Suspense fallback={null}>
+                  {discussionNoticeList.map(item => {
+                    return (
+                      <NoticeItem key={item.id} noticeItem={item} onNoticeItemClick={this.onNoticeItemClick} />
+                    );
+                  })}
+                </React.Suspense>
               </ul>
             }
           </NotificationPopover>
         }
         {this.state.isShowNotificationDialog &&
-          <UserNotificationsDialog
-            onNotificationDialogToggle={this.onNotificationDialogToggle}
-            generalNoticeListUnseen={generalNoticeListUnseen}
-            discussionNoticeListUnseen={discussionNoticeListUnseen}
-            updateTotalUnseenCount={this.updateTotalUnseenCount}
-          />
+          <React.Suspense fallback={null}>
+            <UserNotificationsDialog
+              onNotificationDialogToggle={this.onNotificationDialogToggle}
+              generalNoticeListUnseen={generalNoticeListUnseen}
+              discussionNoticeListUnseen={discussionNoticeListUnseen}
+              updateTotalUnseenCount={this.updateTotalUnseenCount}
+            />
+          </React.Suspense>
         }
       </div>
     );

@@ -304,6 +304,38 @@ module.exports = function (webpackEnv) {
         cacheGroups: {
           default: false,
           defaultVendors: false,
+          // Heavy optional library families get their own chunks so they stay
+          // out of the shared commons chunk: pages that never render them
+          // (e.g. the landing views) would otherwise download them on boot.
+          // Entries or async chunks that import them load them separately.
+          documentEditors: {
+            test: /[\\/]node_modules[\\/](@seafile[\\/](seafile-sdoc-editor|sdoc-editor|seafile-editor|comment-editor|slate|slate-react|stldraw-editor)|slate|slate-react|slate-history|slate-hyperscript)[\\/]/,
+            name: 'lib-editors',
+            minChunks: 1,
+            priority: 40000,
+            reuseExistingChunk: true,
+          },
+          markdownPipeline: {
+            test: /[\\/]node_modules[\\/](unified|remark[^\\/]*|rehype[^\\/]*|hast[^\\/]*|mdast[^\\/]*|micromark[^\\/]*|vfile[^\\/]*|unist[^\\/]*|prismjs)[\\/]/,
+            name: 'lib-markdown',
+            minChunks: 1,
+            priority: 40000,
+            reuseExistingChunk: true,
+          },
+          diagrams: {
+            test: /[\\/]node_modules[\\/](mermaid|katex|khroma|cytoscape[^\\/]*|dagre[^\\/]*|elkjs)[\\/]/,
+            name: 'lib-diagrams',
+            minChunks: 1,
+            priority: 40000,
+            reuseExistingChunk: true,
+          },
+          mediaPlayback: {
+            test: /[\\/]node_modules[\\/](video\.js|@videojs|videojs-[^\\/]*|m3u8-parser|mpd-parser|aes-decrypter)[\\/]/,
+            name: 'lib-media',
+            minChunks: 1,
+            priority: 40000,
+            reuseExistingChunk: true,
+          },
           commons: {
             name: 'commons',
             minChunks: 3,
