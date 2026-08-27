@@ -13,9 +13,12 @@ import AIIcon from '../../../metadata/components/metadata-details/ai-icon';
 import SettingsIcon from '../../../metadata/components/metadata-details/settings-icon';
 import { eventBus } from '../../common/event-bus';
 import { EVENT_BUS_TYPE } from '../../../metadata/constants';
-import VideoPlayer from '../../video-player';
 
 import './index.css';
+
+// Loaded on demand: the video player library is only needed when the detail
+// panel previews a video file.
+const VideoPlayer = React.lazy(() => import('../../video-player'));
 
 class DirentDetails extends React.Component {
 
@@ -128,11 +131,13 @@ class DirentDetails extends React.Component {
         onMouseLeave={() => this.handleVideoHover(false)}
       >
         {isVideo ? (
-          <VideoPlayer
-            id={`video-player-${dirent.id}`}
-            ref={this.videoPlayerRef}
-            {...options}
-          />
+          <React.Suspense fallback={null}>
+            <VideoPlayer
+              id={`video-player-${dirent.id}`}
+              ref={this.videoPlayerRef}
+              {...options}
+            />
+          </React.Suspense>
         ) : (
           <img src={src} alt="" />
         )}

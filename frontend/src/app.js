@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import React, { Component, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Router, navigate, LocationProvider, globalHistory } from '@gatsbyjs/reach-router';
 import MediaQuery from 'react-responsive';
@@ -30,7 +30,7 @@ import OCMRepoDir from './pages/share-with-ocm/remote-dir-view';
 import MyLibraries from './pages/my-libs/my-libs';
 import MyLibDeleted from './pages/my-libs/my-libs-deleted';
 import SharedWithAll from './pages/shared-with-all';
-import LibContentView from './pages/lib-content-view/lib-content-view';
+import Loading from './components/loading';
 import GroupView from './pages/groups/group-view';
 import InvitationsView from './pages/invitations/invitations-view';
 import Wikis from './pages/wikis/wikis';
@@ -39,6 +39,10 @@ import Libraries from './pages/libraries';
 import './css/layout.css';
 import './css/toolbar.css';
 import './css/search.css';
+
+// Loaded on demand: the library browser is heavy (file views, detail panels,
+// metadata views) and is not needed to paint the landing views.
+const LibContentView = lazy(() => import('./pages/lib-content-view/lib-content-view'));
 
 
 class App extends Component {
@@ -328,42 +332,44 @@ class App extends Component {
             />
           }
           <div className="main-panel" style={mainPanelStyle}>
-            <Router className="reach-router">
-              <Libraries path={siteRoot} />
-              <Libraries path={siteRoot + 'libraries'} />
-              <MyLibraries path={siteRoot + 'my-libs'} />
-              <MyLibDeleted path={siteRoot + 'my-libs/deleted/'} />
-              <ShareAdminLinks path={siteRoot + ':shareAdminPage'} />
-              <SharedWithAll path={siteRoot + 'org/'} />
-              <Wikis
-                path={siteRoot + 'published'}
-                sidePanelRate={sidePanelRate}
-                isSidePanelFolded={isSidePanelFolded}
-              />
-              <Starred path={siteRoot + 'starred'} />
-              <InvitationsView path={siteRoot + 'invitations/'} />
-              <FilesActivities path={`${siteRoot}activities/*`} />
-              <GroupView path={siteRoot + 'group/:groupID'} />
-              <LinkedDevices path={siteRoot + 'linked-devices'} />
-              <ShareAdminLibraries path={siteRoot + 'share-admin-libs'} />
-              <ShareAdminFolders path={siteRoot + 'share-admin-folders'} />
-              <SharedLibraries path={siteRoot + 'shared-libs'} />
-              <ShareWithOCM path={siteRoot + 'shared-with-ocm'} />
-              <OCMViaWebdav path={siteRoot + 'ocm-via-webdav'} />
-              <OCMRepoDir
-                path={siteRoot + 'remote-library/:providerID/:repoID/*'}
-                pathPrefix={this.state.pathPrefix}
-                onTabNavClick={this.tabItemClick}
-              />
-              <LibContentView
-                path={siteRoot + 'library/:repoID/*'}
-                pathPrefix={this.state.pathPrefix}
-                isSidePanelFolded={isSidePanelFolded}
-                onTabNavClick={this.tabItemClick}
-                eventBus={this.eventBus}
-                resetTitle={this.resetTitle}
-              />
-            </Router>
+            <Suspense fallback={<Loading />}>
+              <Router className="reach-router">
+                <Libraries path={siteRoot} />
+                <Libraries path={siteRoot + 'libraries'} />
+                <MyLibraries path={siteRoot + 'my-libs'} />
+                <MyLibDeleted path={siteRoot + 'my-libs/deleted/'} />
+                <ShareAdminLinks path={siteRoot + ':shareAdminPage'} />
+                <SharedWithAll path={siteRoot + 'org/'} />
+                <Wikis
+                  path={siteRoot + 'published'}
+                  sidePanelRate={sidePanelRate}
+                  isSidePanelFolded={isSidePanelFolded}
+                />
+                <Starred path={siteRoot + 'starred'} />
+                <InvitationsView path={siteRoot + 'invitations/'} />
+                <FilesActivities path={`${siteRoot}activities/*`} />
+                <GroupView path={siteRoot + 'group/:groupID'} />
+                <LinkedDevices path={siteRoot + 'linked-devices'} />
+                <ShareAdminLibraries path={siteRoot + 'share-admin-libs'} />
+                <ShareAdminFolders path={siteRoot + 'share-admin-folders'} />
+                <SharedLibraries path={siteRoot + 'shared-libs'} />
+                <ShareWithOCM path={siteRoot + 'shared-with-ocm'} />
+                <OCMViaWebdav path={siteRoot + 'ocm-via-webdav'} />
+                <OCMRepoDir
+                  path={siteRoot + 'remote-library/:providerID/:repoID/*'}
+                  pathPrefix={this.state.pathPrefix}
+                  onTabNavClick={this.tabItemClick}
+                />
+                <LibContentView
+                  path={siteRoot + 'library/:repoID/*'}
+                  pathPrefix={this.state.pathPrefix}
+                  isSidePanelFolded={isSidePanelFolded}
+                  onTabNavClick={this.tabItemClick}
+                  eventBus={this.eventBus}
+                  resetTitle={this.resetTitle}
+                />
+              </Router>
+            </Suspense>
           </div>
           <MediaQuery query="(max-width: 767.8px)">
             <Modal zIndex="1030" isOpen={!isSidePanelClosed} toggle={this.toggleSidePanel} contentClassName="d-none"></Modal>
