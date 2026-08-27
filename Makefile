@@ -5,7 +5,7 @@ develop: setup-git
 setup-git:
 	cd .git/hooks && ln -sf ../../hooks/* ./
 
-dist: locale statici18n collectstatic
+dist: locale statici18n collectstatic precompressstatic
 
 locale:
 	@echo "--> Compile locales"
@@ -20,6 +20,10 @@ collectstatic:
 	@echo "--> Collect django static files to media/assets"
 	rm -rf media/assets 2> /dev/null
 	python manage.py collectstatic --noinput -i admin -i termsandconditions
+
+precompressstatic:
+	@echo "--> Precompress static files (.gz/.br siblings)"
+	python manage.py precompress_static
 
 compressstatic:
 	@echo "--> Compress static files(css) to media/CACHE"
